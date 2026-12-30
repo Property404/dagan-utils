@@ -17,7 +17,10 @@ def peval(expr, args):
 
     # pylint: disable=W0123
     try:
-        val = eval(expr)
+        if args.print:
+            val = eval(f'sys.stdout.write(f"{expr}")')
+        else:
+            val = eval(expr)
     except (SyntaxError, ZeroDivisionError, NameError) as err:
         print(f"peval: error: {err}", file=sys.stderr)
         sys.exit(1)
@@ -31,7 +34,8 @@ def peval(expr, args):
     else:
         val = str(val)
 
-    sys.stdout.write(val)
+    if not args.print:
+        sys.stdout.write(val)
 
 
 def main():
@@ -55,6 +59,12 @@ def main():
         "-b", "--binary", help="Binary format", action="store_true"
     )
     base_options.add_argument("-o", "--octal", help="Octal format", action="store_true")
+    base_options.add_argument(
+        "-p",
+        "--print",
+        help="Print format strings instead of evaluating",
+        action="store_true",
+    )
     parser.add_argument("-n", "--no-newline", help="No newline", action="store_true")
 
     args = parser.parse_args(sys.argv[1::])
